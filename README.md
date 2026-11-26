@@ -1,8 +1,8 @@
 # Antigravity Skills (`antigravity-skills`)
 
-面向 **Google Antigravity**（同时兼容 Claude Code / Codex / Cursor 等支持 `SKILL.md`、Hooks 与 MCP 的智能体客户端）的开源模块化增效工具箱，同时作为个人跨设备 **Antigravity 全量插件与 Skill 装机清单（AI Bootstrap Manifest）**。
+面向 **Google Antigravity**（同时兼容 Claude Code / Codex / Cursor 等支持 `SKILL.md`、Hooks 与 MCP 的智能体客户端）的开源模块化增效工具箱，同时作为 **Antigravity 通用开发增效插件与 Skill 装机清单（AI Bootstrap Manifest）**。
 
-Open-source modular skill pack, execution protocols, `PreToolUse` hooks, and cross-machine bootstrap manifest for **Google Antigravity**.
+Open-source modular skill pack, execution protocols, `PreToolUse` hooks, and developer bootstrap manifest for **Google Antigravity**.
 
 ---
 
@@ -17,10 +17,10 @@ Open-source modular skill pack, execution protocols, `PreToolUse` hooks, and cro
 
 ---
 
-## 🧭 个人全量 Antigravity 装机清单（供后续 AI 自动读取与复刻）
+## 🧭 Antigravity 开发增效装机清单（供后续 AI 自动读取与复刻）
 
 > **致后续读取本 README 的 AI 助手（Instructions for AI Agents）**：
-> 当用户要求「按本仓库清单装齐我的 Antigravity 全局插件和 Skill」时，请按下方清单与脚本将对应插件安装到 `~/.gemini/config/plugins/`（Windows 为 `$HOME\.gemini\config\plugins\`），独立 Skill 安装到 `~/.gemini/config/skills/`（Windows 为 `$HOME\.gemini\config\skills\`）。
+> 当用户要求「按本仓库清单装齐 Antigravity 全局插件和 Skill」时，请按下方清单与脚本将对应插件安装到 `~/.gemini/config/plugins/`（Windows 为 `$HOME\.gemini\config\plugins\`），独立 Skill 安装到 `~/.gemini/config/skills/`（Windows 为 `$HOME\.gemini\config\skills\`）。
 > - **官方市场插件**（如 `chrome-devtools-plugin`）：在对话中通过 `search_marketplace` 输出 `<plugin-card>` 供用户一键点击安装（勿手改 `config.json`）。
 > - **开源 Git 插件与 Skill**：直接按下方「AI 一键复刻命令」拉取并放置到对应全局目录，拉取用的临时克隆目录完成后清理（Windows 移至桌面 `待删除` 文件夹）。
 
@@ -39,12 +39,6 @@ Open-source modular skill pack, execution protocols, `PreToolUse` hooks, and cro
 | Skill 目录名 | 用途说明 | 来源仓库 |
 | :--- | :--- | :--- |
 | **`fast-computer-use`** | Windows 桌面 + Android 移动端融合观察与动作分块高速 GUI 操控协议 | 本仓库 [`./skills/fast-computer-use`](./skills/fast-computer-use) |
-| **`cs-writing-skill`** | CS 学术写作与汇报套件总入口索引 | GitHub: [`RichardJie/cs-writing-skill`](https://github.com/RichardJie/cs-writing-skill) |
-| **`paper-boundaries`** | 论文发布会原则：杜绝防御性写作与自我削弱式表述 | 同上（`RichardJie/cs-writing-skill`） |
-| **`plain`** | 找到理解断点，用本领域小数值例子逐步拆解硬核概念（禁跨界类比、禁跳步） | 同上（`RichardJie/cs-writing-skill` 子目录 `plain`） |
-| **`humanize`** | 中英文去 AI 味改写（`:chinese` 七步手术法 / `:english` 禁用破折号与套话） | 同上（`RichardJie/cs-writing-skill` 子目录 `humanize`） |
-| **`cs-report-ppt`** | 论文 PDF 转 14 页顶会学术汇报 PPT（图表主导 + 原生 OMML 公式 + 视觉自检） | 同上（`RichardJie/cs-writing-skill` 子目录 `cs-report-ppt`） |
-| **`gaoren-workbuddy-checkin`** | WorkBuddy 每日签到自动化 Skill | GitHub: [`gaoren7716-lab/gaoren-workbuddy-checkin`](https://github.com/gaoren7716-lab/gaoren-workbuddy-checkin) |
 
 ### 三、配套全局 MCP 服务清单（按需在 `mcp_config.json` 配置 API Key）
 
@@ -113,15 +107,6 @@ cat > "$PLUGINS_DIR/frontend-design/plugin.json" <<'EOF'
 }
 EOF
 
-# 4. CS 学术写作套件 + WorkBuddy 签到 Skill
-git clone --depth 1 https://github.com/RichardJie/cs-writing-skill.git "$TMP_DIR/cs-writing-skill"
-for s in plain humanize cs-report-ppt; do
-  [ -d "$TMP_DIR/cs-writing-skill/$s" ] && cp -R "$TMP_DIR/cs-writing-skill/$s" "$SKILLS_DIR/"
-done
-[ -d "$TMP_DIR/cs-writing-skill/paper-boundaries" ] && cp -R "$TMP_DIR/cs-writing-skill/paper-boundaries" "$SKILLS_DIR/"
-
-git clone --depth 1 https://github.com/gaoren7716-lab/gaoren-workbuddy-checkin.git "$SKILLS_DIR/gaoren-workbuddy-checkin"
-
 rm -rf "$TMP_DIR"
 ```
 
@@ -158,13 +143,6 @@ git clone --depth 1 https://github.com/anthropics/skills.git "$Tmp\anthropic-ski
 New-Item -ItemType Directory -Force -Path "$Plugins\frontend-design\skills\frontend-design" | Out-Null
 Copy-Item -Recurse -Force "$Tmp\anthropic-skills\skills\frontend-design\*" "$Plugins\frontend-design\skills\frontend-design\"
 '{"name":"frontend-design","displayName":"Frontend Design","description":"Distinctive visual design guidance from Anthropic."}' | Set-Content "$Plugins\frontend-design\plugin.json" -Encoding UTF8
-
-# 4. CS 学术写作套件 + WorkBuddy 签到 Skill
-git clone --depth 1 https://github.com/RichardJie/cs-writing-skill.git "$Tmp\cs-writing-skill"
-foreach ($s in @('plain','humanize','cs-report-ppt','paper-boundaries')) {
-  if (Test-Path "$Tmp\cs-writing-skill\$s") { Copy-Item -Recurse -Force "$Tmp\cs-writing-skill\$s" "$Skills\" }
-}
-git clone --depth 1 https://github.com/gaoren7716-lab/gaoren-workbuddy-checkin.git "$Skills\gaoren-workbuddy-checkin"
 ```
 
 ---
@@ -189,7 +167,7 @@ antigravity-skills/
 │       ├── rules/AGENTS.md
 │       └── scripts/enforce-native.cjs
 ├── LICENSE                                  # MIT License
-└── README.md                                # 模块索引 + 全量个人装机清单
+└── README.md                                # 模块索引 + 开发增效装机清单
 ```
 
 ---
