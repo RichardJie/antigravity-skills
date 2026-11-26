@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "windows-mcp": {
+      "command": "C:\\Users\\<YOUR_USERNAME>\\.local\\bin\\windows-mcp.exe",
+      "args": [
+        "serve",
+        "--no-control",
+        "--exclude-tools",
+        "PowerShell,Registry"
+      ],
+      "env": {
+        "WINDOWS_MCP_SCREENSHOT_SCALE": "0.5",
+        "WINDOWS_MCP_MERGE_WORD_NODES": "1",
+        "WINDOWS_MCP_DISABLE_FLASH": "1",
+        "WINDOWS_MCP_EXCLUDE_PROCESSES": "Antigravity.exe,Code.exe"
+      }
+    },
+    "mobile-mcp": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\<YOUR_USERNAME>\\AppData\\Roaming\\npm\\node_modules\\@mobilenext\\mobile-mcp\\lib\\index.js"
+      ],
+      "env": {
+        "ANDROID_HOME": "C:\\Users\\<YOUR_USERNAME>\\AppData\\Local\\Android\\Sdk",
+        "MOBILECLI_PATH": "C:\\Users\\<YOUR_USERNAME>\\AppData\\Roaming\\npm\\node_modules\\@mobilenext\\mobile-mcp\\node_modules\\@mobilenext\\mobilecli-windows-amd64\\mobilecli-windows-amd64.exe"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Local secrets & machine-specific overrides
+.env
+.env.*
+*mcp_config.local.json
+*.local.json
+*.log
