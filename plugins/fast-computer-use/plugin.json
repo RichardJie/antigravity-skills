@@ -1,0 +1,20 @@
+{
+  "name": "fast-computer-use",
+  "displayName": "Fast Computer Use",
+  "version": "1.1.0",
+  "description": "Low-latency Windows desktop and Android/mobile GUI execution protocol using fused act-and-observe calls, semantic action chunking, and 0.5x visual scaling.",
+  "author": {
+    "name": "Richard Wu",
+    "url": "https://github.com/RichardJie"
+  },
+  "homepage": "https://github.com/RichardJie/antigravity-skills",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RichardJie/antigravity-skills.git"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Launch the Android emulator and navigate through my app using fast-computer-use",
+    "Automate this Windows desktop app using fused act-and-observe steps"
+  ]
+}

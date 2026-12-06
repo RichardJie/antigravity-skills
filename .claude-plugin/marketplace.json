@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "antigravity-skills",
+  "version": "1.1.0",
+  "description": "Lean modular plugins for Google Antigravity and Claude Code: fast-computer-use and native-fast-guard.",
+  "owner": {
+    "name": "Richard Wu",
+    "url": "https://github.com/RichardJie"
+  },
+  "plugins": [
+    {
+      "name": "fast-computer-use",
+      "version": "1.1.0",
+      "description": "Low-latency Windows desktop and Android/mobile GUI protocol with fused act-and-observe and semantic action chunking.",
+      "source": "./plugins/fast-computer-use"
+    },
+    {
+      "name": "native-fast-guard",
+      "version": "1.1.0",
+      "description": "Zero-dependency PreToolUse gate blocking slow python -c one-liners, sed -i, and standalone cat reads.",
+      "source": "./plugins/native-fast-guard"
+    }
+  ]
+}

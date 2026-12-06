@@ -1,0 +1,10 @@
+{
+  "name": "native-fast-guard",
+  "description": "Zero-dependency PreToolUse hook blocking slow python -c one-liners, sed -i, and standalone cat/Get-Content reads.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Richard Wu",
+    "url": "https://github.com/RichardJie"
+  },
+  "repository": "https://github.com/RichardJie/antigravity-skills"
+}

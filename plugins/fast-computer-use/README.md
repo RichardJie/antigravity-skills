@@ -2,7 +2,7 @@
 
 低延迟、100% 模型实时决策的 **Windows 桌面 + Android 模拟器/真机** Computer Use 加速模块。
 
-针对大模型操作 GUI 时最痛的「每点一下耗时 20～30 秒（点击一轮 + 截图一轮 + 冗长思考 + 全屏高清图编码）」瓶颈，本模块通过 **`windows-mcp` + `mobile-mcp` 双通道底层驱动** 配合 **[`fast-computer-use`](../../skills/fast-computer-use/SKILL.md) 执行协议**，在不写死机械脚本、保持每一步均由大模型看图决策的前提下，将单步交互耗时压缩至 **2～4 秒**，多步确定性交互提速 **2×～4×**。
+针对大模型操作 GUI 时常见的单步 20–30 秒瓶颈（点击一轮、截图一轮、冗长思考、全屏高清图编码），本模块通过 `windows-mcp` 与 `mobile-mcp` 双通道驱动配合 [`fast-computer-use`](./skills/fast-computer-use/SKILL.md) 执行协议，保持每一步由模型看图决策，将单步耗时压至 2–4 秒，多步确定性交互提速 2×–4×。
 
 ---
 
@@ -57,9 +57,9 @@ npm install -g @mobilenext/mobile-mcp
 
 ### 第三步：启用 `fast-computer-use` Skill
 
-任选以下一种方式：
-- **单模块安装**：将仓库中的 [`skills/fast-computer-use`](../../skills/fast-computer-use) 文件夹复制到 `~/.gemini/config/skills/fast-computer-use`。
-- **整包插件安装**：见仓库根目录 [README.md](../../README.md) 的一键克隆插件方式。
+- **插件安装**：将本仓库 [`plugins/fast-computer-use`](./) 复制到 `~/.gemini/config/plugins/fast-computer-use`，或在 `~/.gemini/config/plugins.json` 中挂载仓库的 `plugins/` 目录。
+- **单 Skill 安装**：将 [`skills/fast-computer-use`](./skills/fast-computer-use) 复制到 `~/.gemini/config/skills/fast-computer-use`。
+- **完整装机清单**：见仓库根目录 [README.md](../../README.md)。
 
 ---
 
