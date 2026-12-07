@@ -17,11 +17,25 @@ function resolvePluginsRoot() {
   return path.join(os.homedir(), '.gemini', 'config', 'plugins');
 }
 
-function tryLoad(filePath) {
-  try {
-    if (fs.existsSync(filePath)) return require(filePath);
-  } catch {
-    // Skip unavailable sibling guard
+function loadGuard(candidatePaths) {
+  for (const modPath of candidatePaths) {
+    const resolved = path.resolve(modPath);
+    if (!fs.existsSync(resolved)) continue;
+    try {
+      const mod = require(resolved);
+      if (mod && typeof mod.evaluatePayload === 'function') {
+        return { mod, resolved };
+      }
+      process.stderr.write(
+        `[unified-pretool-guard] Warning: ${resolved} does not export evaluatePayload\n`
+      );
+      return null;
+    } catch (err) {
+      process.stderr.write(
+        `[unified-pretool-guard] Warning: failed to load ${resolved}: ${err.message}\n`
+      );
+      return null;
+    }
   }
   return null;
 }
@@ -43,49 +57,65 @@ function evaluateUnified(payload, options = {}) {
     ? String(payload?.tool_name || '')
     : String(payload?.toolCall?.name || '');
 
-  const candidates = [];
+  // Each logical guard resolves to at most ONE file (first existing candidate wins),
+  // preventing duplicate execution when both repo checkout and global install exist.
+  const guardGroups = [];
   if (toolName === 'run_command' || toolName === 'Bash') {
-    candidates.push(
-      path.join(__dirname, '..', 'plugins', 'native-fast-guard', 'scripts', 'enforce-native.cjs'),
-      path.join(pluginsRoot, 'native-fast-guard', 'scripts', 'enforce-native.cjs')
-    );
+    guardGroups.push({
+      id: 'native-fast-guard',
+      paths: [
+        path.join(__dirname, '..', 'plugins', 'native-fast-guard', 'scripts', 'enforce-native.cjs'),
+        path.join(pluginsRoot, 'native-fast-guard', 'scripts', 'enforce-native.cjs'),
+      ],
+    });
   }
-  if (['run_command', 'Bash', 'write_file', 'Write', 'edit_file', 'Edit', 'MultiEdit'].includes(toolName)) {
-    candidates.push(path.join(pluginsRoot, 'cs-experiment', 'scripts', 'enforce-experiment.cjs'));
+  if (
+    ['run_command', 'Bash', 'write_file', 'Write', 'edit_file', 'Edit', 'MultiEdit'].includes(
+      toolName
+    )
+  ) {
+    guardGroups.push({
+      id: 'cs-experiment',
+      paths: [path.join(pluginsRoot, 'cs-experiment', 'scripts', 'enforce-experiment.cjs')],
+    });
   }
-  if (['write_file', 'Write', 'edit_file', 'Edit', 'MultiEdit', 'run_command', 'Bash', 'call_mcp_tool'].includes(toolName) || /^mcp__/i.test(toolName)) {
-    candidates.push(path.join(pluginsRoot, 'cs-writing', 'scripts', 'enforce-writing.cjs'));
+  if (
+    [
+      'write_file',
+      'Write',
+      'edit_file',
+      'Edit',
+      'MultiEdit',
+      'run_command',
+      'Bash',
+      'call_mcp_tool',
+    ].includes(toolName) ||
+    /^mcp__/i.test(toolName)
+  ) {
+    guardGroups.push({
+      id: 'cs-writing',
+      paths: [path.join(pluginsRoot, 'cs-writing', 'scripts', 'enforce-writing.cjs')],
+    });
   }
 
-  const seen = new Set();
-  for (const modPath of candidates) {
-    const resolved = path.resolve(modPath);
-    if (seen.has(resolved)) continue;
-    seen.add(resolved);
-    const mod = tryLoad(resolved);
-    if (!mod || typeof mod.evaluatePayload !== 'function') continue;
-    const out = normalizeResult(mod.evaluatePayload(payload));
-    if (!out.allowed) return out;
+  for (const group of guardGroups) {
+    const loaded = loadGuard(group.paths);
+    if (!loaded) continue;
+    try {
+      const out = normalizeResult(loaded.mod.evaluatePayload(payload, options));
+      if (!out.allowed) return out;
+    } catch (err) {
+      process.stderr.write(
+        `[unified-pretool-guard] Warning: ${group.id} threw during evaluation: ${err.message}\n`
+      );
+    }
   }
   return { isClaude, allowed: true, reason: null };
 }
 
-if (require.main === module) {
-  let raw = '';
-  try {
-    raw = fs.readFileSync(0, 'utf8');
-  } catch {
-    raw = '';
-  }
-  let payload = {};
-  try {
-    payload = raw.trim() ? JSON.parse(raw) : {};
-  } catch {
-    payload = {};
-  }
-  const res = evaluateUnified(payload);
+function emitDecision(res) {
   if (res.allowed) {
-    process.stdout.write(res.isClaude ? '{}\n' : '{"decision":"ask"}');
+    process.stdout.write(res.isClaude ? '{}\n' : '{"decision":"allow"}');
     process.exit(0);
   }
   if (res.isClaude) {
@@ -94,6 +124,35 @@ if (require.main === module) {
   }
   process.stdout.write(JSON.stringify({ decision: 'deny', reason: res.reason }));
   process.exit(0);
+}
+
+if (require.main === module) {
+  const runRaw = (rawText) => {
+    let payload = {};
+    try {
+      const trimmed = String(rawText || '').trim();
+      payload = trimmed ? JSON.parse(trimmed) : {};
+    } catch {
+      payload = {};
+    }
+    emitDecision(evaluateUnified(payload));
+  };
+
+  try {
+    runRaw(fs.readFileSync(0, 'utf8'));
+  } catch (err) {
+    if (err && (err.code === 'EAGAIN' || err.code === 'EWOULDBLOCK')) {
+      let raw = '';
+      process.stdin.setEncoding('utf8');
+      process.stdin.on('data', (chunk) => {
+        raw += chunk;
+      });
+      process.stdin.on('end', () => runRaw(raw));
+      process.stdin.on('error', () => runRaw(''));
+    } else {
+      runRaw('');
+    }
+  }
 } else {
   module.exports = { evaluateUnified };
 }

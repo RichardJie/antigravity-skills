@@ -1,8 +1,8 @@
 {
   "name": "native-fast-guard",
   "displayName": "Native Fast Guard",
-  "version": "1.1.0",
-  "description": "Zero-dependency PreToolUse hook and compact rule blocking slow python -c one-liners, sed -i, and standalone cat/Get-Content reads in favor of built-in file tools and native CLI.",
+  "version": "1.2.0",
+  "description": "Zero-dependency PreToolUse gate and compact execution-efficiency rules: blocks high-confidence wasteful inline Python/shell file ops while allowing scientific/CUDA/env Python and minimizing redundant agent turns.",
   "author": {
     "name": "Richard Wu",
     "url": "https://github.com/RichardJie"

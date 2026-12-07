@@ -1,0 +1,21 @@
+{
+  "name": "ponytail",
+  "displayName": "Ponytail",
+  "version": "4.9.0",
+  "description": "Lazy senior dev mode: forces the simplest, shortest solution that actually works (YAGNI, stdlib first, no unrequested abstractions), with /ponytail, /ponytail-review, /ponytail-audit, /ponytail-debt, /ponytail-gain, and /ponytail-help.",
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "Dietrich Gebert",
+    "url": "https://github.com/DietrichGebert"
+  },
+  "homepage": "https://github.com/DietrichGebert/ponytail",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DietrichGebert/ponytail.git"
+  },
+  "suggestedPrompts": [
+    "/ponytail ultra",
+    "/ponytail-review",
+    "/ponytail-audit"
+  ]
+}
