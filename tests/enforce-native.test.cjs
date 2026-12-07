@@ -34,6 +34,28 @@ assert.strictEqual(checkCommand('python -c "print(sum(range(100)))"'), null);
 assert.strictEqual(checkCommand('python3 train.py --seed 42'), null);
 assert.strictEqual(checkCommand('python3 -m pytest tests/'), null);
 
+// Bulk multi-file transforms and encoding/binary fallbacks must be ALLOWED
+assert.strictEqual(
+  checkCommand("python -c \"import json, pathlib, re; [p.write_text(re.sub('a','b',p.read_text())) for p in pathlib.Path('data').glob('*.json')]\""),
+  null
+);
+assert.strictEqual(
+  checkCommand("python -c \"import os, json; [json.load(open(f)) for f in os.listdir('data')]\""),
+  null
+);
+assert.strictEqual(
+  checkCommand("python -c \"print(open('legacy.txt', encoding='gbk', errors='replace').read())\""),
+  null
+);
+assert.strictEqual(
+  checkCommand("python -c \"import csv; print(sum(1 for _ in csv.reader(open('data.csv'))))\""),
+  null
+);
+// Single-file line loop without encoding fallback is still blocked
+assert.ok(
+  checkCommand("python -c \"import json; print(sum(1 for l in open('records.jsonl') if json.loads(l)['status']=='err'))\"")
+);
+
 // 2. Quoted text containing `python -c` or `sed -i` must NOT false-positive
 assert.strictEqual(checkCommand('echo "foo; python -c \'open(1)\'"'), null);
 assert.strictEqual(checkCommand('git commit -m "fix; sed -i and python -c handling"'), null);

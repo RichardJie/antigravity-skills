@@ -9,8 +9,15 @@
 | 模块 | 目录 | 类型 | 职责与核心设计 |
 | :--- | :--- | :--- | :--- |
 | **`fast-computer-use`** | [`plugins/fast-computer-use`](./plugins/fast-computer-use) | Plugin (`Skill` + MCP 模板) | 结合 `windows-mcp` 与 `mobile-mcp` 的桌面与安卓 GUI 执行协议：末步融合截图、2–5 步动作分块、0.5x 视觉缩放与低延迟推理配对；按需加载，零常驻规则开销（[配置指南](./plugins/fast-computer-use/README.md)）。 |
-| **`native-fast-guard`** | [`plugins/native-fast-guard`](./plugins/native-fast-guard) | Plugin (`PreToolUse` Hook + 精简规则) | 零依赖 Node.js 执行前门禁 + 执行效率规则（核心 JS 判定 `< 1 ms`，Node 进程启动实测 Windows 约 `65–110 ms`、Linux/macOS 约 `20–40 ms`），支持 Antigravity（正常放行返回 `decision: "allow"`，不覆盖既有权限策略）与 Claude Code：**仅高置信度拦截**用于普通文件/JSON/正则/目录操作的内联 Python、`sed -i`/`perl -i`、裸 `cat` 读文件（Windows 下追加 `type`/`Get-Content`/`gc`，放行 `-Wait`/`-Tail`）及纯 `cat <<EOF > file`，并禁止通过写临时 `.py` 绕过拦截；**默认放行**科学计算/CUDA/环境检测（如 `torch.cuda.is_available()`、`sys.executable`、`__version__`）、正式 `.py` 脚本、`pytest` 及用途不明确命令。配套常驻规则约束避免重复读未改文件、减少无意义复检与失败死循环、并行合并独立调用。 |
+| **`native-fast-guard`** | [`plugins/native-fast-guard`](./plugins/native-fast-guard) | Plugin（**默认 Rules Only** + 可选 `PreToolUse` Hook） | **默认采用纯规则模式（`hooks.json` 中 `"enabled": false`，0 ms 子进程开销）**：10 行常驻规则约束内置工具优先、按平台原生命令行优先（Windows 优先 PowerShell `Select-String`/`ConvertFrom-Json`，Unix 优先 `rg`/`jq`）、避免重复读未改文件、并行合批、按风险最小验证与失败合理回退。<br>如需对容易无视规则的轻量模型启用**硬拦截模式（Rules + Hook）**，将 `plugins/native-fast-guard/hooks.json` 中 `"enabled"` 改为 `true` 即可：零依赖 Node.js 门禁（核心 JS `< 1 ms`，Node 启动实测 Windows 约 `101–122 ms`、Linux/macOS 约 `20–40 ms`），正常放行返回 `decision: "allow"`；仅拦截高置信度单文件/简单 JSON/正则/目录类内联 Python、`sed -i`/`perl -i`、裸读文件与纯 heredoc 覆写；自动放行科研/CUDA/环境检测、批量多文件处理循环、编码/二进制回退及正式 `.py` 脚本。 |
 | **`ponytail`** | [`plugins/ponytail`](./plugins/ponytail) | Plugin (`6 Skills` + 常驻规则) | 完整内置 [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail)（v4.9.0，MIT 许可，保留原作者完整署名与全部 6 个命令：`/ponytail`、`/ponytail-review`、`/ponytail-audit`、`/ponytail-debt`、`/ponytail-gain`、`/ponytail-help`），默认档位 `ultra`：YAGNI、先删后增、优先复用与标准库，从源头杜绝简单需求的过度工程化。 |
+
+### 运行模式切换（Rules Only vs Rules + Hook）
+
+经同模型（Gemini 4 Neon Low）36 轮随机化 A/B/C 实测（`off` / `Rules Only` / `Rules + Hook`，4 类任务 × `n=3`），硬拦截在全部 12 次测试中触发 `0` 次且工具调用数与 `Rules Only` 完全一致（48 vs 48），同时在 Windows 下每次 `run_command` 会固定引入约 `101–122 ms` Node 启动开销。因此 **v1.3.0 默认采用 `Rules Only`（0 ms 额外开销）**：
+
+- **Rules Only（默认）**：`plugins/native-fast-guard/hooks.json` 保持 `"enabled": false`
+- **Rules + Hook（按需开启）**：将 `plugins/native-fast-guard/hooks.json` 改为 `"enabled": true`
 
 ### 可选单进程合并钩子（降低串行冷启动）
 

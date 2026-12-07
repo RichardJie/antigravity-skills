@@ -1,7 +1,7 @@
 {
   "name": "native-fast-guard",
-  "description": "Zero-dependency PreToolUse gate blocking high-confidence wasteful inline Python/shell file ops while allowing scientific/CUDA/env Python.",
-  "version": "1.2.0",
+  "description": "Execution-efficiency rules (Rules Only default) plus optional PreToolUse gate blocking high-confidence wasteful inline Python/shell file ops.",
+  "version": "1.3.0",
   "author": {
     "name": "Richard Wu",
     "url": "https://github.com/RichardJie"

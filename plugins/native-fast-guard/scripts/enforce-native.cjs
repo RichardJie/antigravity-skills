@@ -16,10 +16,26 @@ const PERL_EXE_RE = /^perl(?:\.exe)?$/i;
 const UNIX_READ_EXE_RE = /^cat$/i;
 const WIN_READ_EXE_RE = /^(?:cat|type|get-content|gc)(?:\.exe)?$/i;
 
-// Scientific, ML/DL, binary/media, web/test libraries and Python/CUDA environment diagnostics.
-// Checked BEFORE wasteful-op patterns so real research/env commands always pass.
+// Scientific, ML/DL, binary/media, structured-format, encoding-fallback, and Python/CUDA env checks.
+// Checked BEFORE wasteful-op patterns so real research/env/fallback commands always pass.
 const HEAVY_OR_ENV_PY_RE =
-  /\b(?:torch|cuda|triton|numpy|np\.|pandas|pd\.|scipy|sklearn|scikit|cv2|PIL|Pillow|matplotlib|seaborn|plotly|h5py|pyarrow|polars|jax|flax|tensorflow|tf\.|keras|onnx|transformers|accelerate|diffusers|datasets|safetensors|timm|einops|bitsandbytes|flash_attn|deepspeed|peft|vllm|sglang|wandb|tensorboard|networkx|sympy|numba|cython|cupy|xgboost|lightgbm|catboost|statsmodels|rdkit|pypdf|pypdf2|pdfplumber|fitz|pymupdf|pptx|docx|openpyxl|xlrd|xlsxwriter|reportlab|soundfile|librosa|torchaudio|torchvision|imageio|skimage|zlib|gzip|bz2|lzma|tarfile|zipfile|struct|sqlite3|pickle|marshal|ctypes|cffi|cryptography|hashlib|hmac|ssl|socket|urllib|requests|httpx|aiohttp|fastapi|uvicorn|flask|django|pytest|unittest|conda|pip|sys\.(?:executable|version|version_info|path|prefix|base_prefix|platform|modules)|site\.(?:getsitepackages|getusersitepackages)|sysconfig|importlib|pkgutil|pkg_resources|packaging|platform\.(?:python_|machine|platform|processor)|__version__|__file__|__path__|find_spec|distutils|setuptools|wheel)\b/;
+  /\b(?:torch|cuda|triton|numpy|np\.|pandas|pd\.|scipy|sklearn|scikit|cv2|PIL|Pillow|matplotlib|seaborn|plotly|h5py|pyarrow|polars|jax|flax|tensorflow|tf\.|keras|onnx|transformers|accelerate|diffusers|datasets|safetensors|timm|einops|bitsandbytes|flash_attn|deepspeed|peft|vllm|sglang|wandb|tensorboard|networkx|sympy|numba|cython|cupy|xgboost|lightgbm|catboost|statsmodels|rdkit|pypdf|pypdf2|pdfplumber|fitz|pymupdf|pptx|docx|openpyxl|xlrd|xlsxwriter|reportlab|soundfile|librosa|torchaudio|torchvision|imageio|skimage|zlib|gzip|bz2|lzma|tarfile|zipfile|struct|sqlite3|pickle|marshal|ctypes|cffi|cryptography|hashlib|hmac|ssl|socket|urllib|requests|httpx|aiohttp|fastapi|uvicorn|flask|django|pytest|unittest|conda|pip|csv|xml|html|ast|tokenize|difflib|codecs|chardet|sys\.(?:executable|version|version_info|path|prefix|base_prefix|platform|modules)|site\.(?:getsitepackages|getusersitepackages)|sysconfig|importlib|pkgutil|pkg_resources|packaging|platform\.(?:python_|machine|platform|processor)|__version__|__file__|__path__|find_spec|distutils|setuptools|wheel)\b/;
+
+// Encoding/binary fallbacks (e.g., when UTF-8 built-in file tools fail on legacy encodings or binary files).
+const ENCODING_OR_BINARY_FALLBACK_RE =
+  /(?:\b(?:encoding|errors)\s*=|\.(?:decode|encode)\s*\(|['"](?:rb|wb|ab|r\+b|w\+b|br|bw)['"])/;
+
+// Bulk multi-file batch transform: looping over many files via glob/walk/listdir/iterdir/scandir
+// AND performing a read/parse/transform/write (where Python beats dozens of individual tool calls).
+function isBulkMultiFileTransform(code) {
+  const hasLoop = /\bfor\s+[A-Za-z_][A-Za-z0-9_,\s]*\s+in\b/.test(code);
+  if (!hasLoop) return false;
+  const hasMultiFileIter = /\b(?:r?glob|iglob|walk|scandir|iterdir|listdir)\s*\(/.test(code);
+  const hasTransform = /(?:\bopen\s*\(|\.(?:read_text|write_text|read_bytes|write_bytes)\s*\(|\bjson\.(?:load|loads|dump|dumps)\s*\(|\bre\.(?:sub|search|findall)\s*\(|\bshutil\.|\breplace\s*\()/.test(
+    code
+  );
+  return hasMultiFileIter && hasTransform;
+}
 
 // High-confidence wasteful inline Python operations that belong in built-in tools or native CLI.
 const WASTEFUL_PY_OP_RE =
@@ -389,7 +405,11 @@ function checkCommand(cmd, platform = process.platform) {
       const pyInv = classifyPythonInvocation(rest, seg.prevSep, prevText);
       if (pyInv) {
         const inspectText = pyInv.kind === 'stdin' && prevText ? `${prevText}\n${pyInv.code}` : pyInv.code;
-        if (!HEAVY_OR_ENV_PY_RE.test(inspectText)) {
+        if (
+          !HEAVY_OR_ENV_PY_RE.test(inspectText) &&
+          !ENCODING_OR_BINARY_FALLBACK_RE.test(inspectText) &&
+          !isBulkMultiFileTransform(inspectText)
+        ) {
           const isExplicitWasteful = WASTEFUL_PY_OP_RE.test(inspectText);
           // Also catch trivial JSON/text echo piped straight into bare python (`echo "{}" | python3`)
           const isTrivialEchoPipe =

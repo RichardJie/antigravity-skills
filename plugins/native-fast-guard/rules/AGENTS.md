@@ -1,9 +1,9 @@
-# Native Fast Guard (Execution Efficiency & `PreToolUse` Gate)
+# Native Fast Guard (Execution Efficiency Rules — Rules Only Default)
 
-Active on `run_command` (hard-blocks only high-confidence wasteful ops; allows scientific/CUDA/env Python and ambiguous commands):
-1. **Built-in file tools first**: Use `read_file`, `edit_file`, and `write_file` instead of standalone `cat` (`type`/`Get-Content`/`gc` on Windows), `sed -i`/`perl -i`, or `cat <<EOF > file`.
-2. **Native CLI before Python**: Use `rg`, `jq`, or PowerShell builtins for plain file, JSON, text, or directory operations. Do not spawn `python -c` or inline Python stdin for them, and **never** work around a block by creating a temporary `.py` script.
-3. **Legitimate Python allowed**: Real `.py` scripts, `pytest`/`unittest`, scientific/ML/binary libraries (`torch`, `numpy`, `pandas`, `cv2`, etc.), and Python/CUDA environment checks (`sys.executable`, `torch.cuda.is_available()`, `__version__`) run normally.
+Minimize total turns, tool calls, and subprocess overhead (optional hard-gate hook in `hooks.json`, off by default for 0 ms overhead):
+1. **Built-in file tools first**: Use `read_file`, `edit_file`, and `write_file` instead of `cat`/`type`/`Get-Content`, `sed -i`/`perl -i`, or `cat <<EOF > file`.
+2. **OS-native CLI before Python**: For plain text search, JSON inspection, or directory listing, use native shell builtins first (PowerShell `Select-String`, `ConvertFrom-Json`, `Get-ChildItem` on Windows; `rg`/`grep`/`jq` on macOS/Linux). Do not spawn `python -c` or inline Python stdin for simple file/JSON ops, and never bypass by writing throwaway `.py` scripts.
+3. **Legitimate Python allowed**: Real `.py` scripts, `pytest`/`unittest`, scientific/ML/binary libraries (`torch`, `numpy`, `pandas`, `cv2`, etc.), bulk multi-file transforms, encoding/binary fallbacks, and Python/CUDA environment checks (`sys.executable`, `torch.cuda.is_available()`, `__version__`) run normally.
 4. **Minimize turns and redundant work**:
    - Do not re-read unchanged files already in context.
    - Batch independent reads, edits, or checks in parallel instead of splitting across turns.
