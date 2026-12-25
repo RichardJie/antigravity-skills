@@ -1,13 +1,13 @@
 {
   "native-fast-guard": {
-    "enabled": false,
+    "enabled": true,
     "PreToolUse": [
       {
-        "matcher": "run_command",
+        "matcher": "read_file|write_file|edit_file|run_command",
         "hooks": [
           {
             "type": "command",
-            "command": "node ./scripts/enforce-native.cjs",
+            "command": "node ./scripts/fast-exec-gate.cjs",
             "timeout": 5
           }
         ]

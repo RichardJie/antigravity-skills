@@ -3,10 +3,10 @@
 
 // Optional single-process PreToolUse dispatcher for users who enable
 // native-fast-guard + cs-experiment + cs-writing together.
-// Cuts 3 sequential Node.js cold starts per `run_command` down to 1.
+// Cuts sequential Node.js cold starts down to 1 process per tool call.
 //
 // Usage: disable individual hooks in sibling plugins and point one hooks.json
-// entry (`matcher: "run_command|write_file|edit_file|call_mcp_tool"`) at this file.
+// entry (`matcher: "read_file|write_file|edit_file|run_command|call_mcp_tool"`) at this file.
 
 const fs = require('fs');
 const os = require('os');
@@ -41,11 +41,16 @@ function loadGuard(candidatePaths) {
 }
 
 function normalizeResult(res) {
-  if (!res) return { allowed: true, reason: null, isClaude: false };
+  if (!res) return { allowed: true, reason: null, overwrite: null, isClaude: false };
   const isClaude = Boolean(res.isClaude || res.harness === 'claude');
   const allowed =
     typeof res.allowed === 'boolean' ? res.allowed : res.decision !== 'deny';
-  return { isClaude, allowed, reason: res.reason || null };
+  return {
+    isClaude,
+    allowed,
+    reason: res.reason || null,
+    overwrite: res.overwrite || null,
+  };
 }
 
 function evaluateUnified(payload, options = {}) {
@@ -60,10 +65,24 @@ function evaluateUnified(payload, options = {}) {
   // Each logical guard resolves to at most ONE file (first existing candidate wins),
   // preventing duplicate execution when both repo checkout and global install exist.
   const guardGroups = [];
-  if (toolName === 'run_command' || toolName === 'Bash') {
+  if (
+    [
+      'read_file',
+      'Read',
+      'write_file',
+      'Write',
+      'edit_file',
+      'Edit',
+      'MultiEdit',
+      'run_command',
+      'Bash',
+    ].includes(toolName)
+  ) {
     guardGroups.push({
       id: 'native-fast-guard',
       paths: [
+        path.join(__dirname, '..', 'plugins', 'native-fast-guard', 'scripts', 'fast-exec-gate.cjs'),
+        path.join(pluginsRoot, 'native-fast-guard', 'scripts', 'fast-exec-gate.cjs'),
         path.join(__dirname, '..', 'plugins', 'native-fast-guard', 'scripts', 'enforce-native.cjs'),
         path.join(pluginsRoot, 'native-fast-guard', 'scripts', 'enforce-native.cjs'),
       ],
@@ -98,24 +117,45 @@ function evaluateUnified(payload, options = {}) {
     });
   }
 
+  let overwrite = null;
   for (const group of guardGroups) {
     const loaded = loadGuard(group.paths);
     if (!loaded) continue;
     try {
       const out = normalizeResult(loaded.mod.evaluatePayload(payload, options));
       if (!out.allowed) return out;
+      if (out.overwrite) overwrite = out.overwrite;
     } catch (err) {
       process.stderr.write(
         `[unified-pretool-guard] Warning: ${group.id} threw during evaluation: ${err.message}\n`
       );
     }
   }
-  return { isClaude, allowed: true, reason: null };
+  return { isClaude, allowed: true, reason: null, overwrite };
 }
 
 function emitDecision(res) {
   if (res.allowed) {
-    process.stdout.write(res.isClaude ? '{}\n' : '{"decision":"allow"}');
+    if (res.isClaude) {
+      if (res.overwrite) {
+        process.stdout.write(
+          JSON.stringify({
+            hookSpecificOutput: {
+              hookEventName: 'PreToolUse',
+              permissionDecision: 'allow',
+              permissionDecisionReason: 'RTK auto-rewrite',
+              updatedInput: res.overwrite,
+            },
+          }) + '\n'
+        );
+      } else {
+        process.stdout.write('{}\n');
+      }
+      process.exit(0);
+    }
+    const out = { decision: 'allow' };
+    if (res.overwrite) out.overwrite = res.overwrite;
+    process.stdout.write(JSON.stringify(out));
     process.exit(0);
   }
   if (res.isClaude) {

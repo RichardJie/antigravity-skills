@@ -1,15 +1,12 @@
 {
   "name": "native-fast-guard",
   "displayName": "Native Fast Guard",
-  "version": "1.3.0",
-  "description": "Execution-efficiency rules (Rules Only default, 0 ms overhead) plus optional zero-dependency PreToolUse hook for high-confidence wasteful inline Python/shell file ops.",
+  "version": "1.4.0",
+  "description": "Unified zero-dependency PreToolUse gate (enforce-native + dedup-guard with micro-slice cap + optional cross-platform rtk CLI rewrite) plus lean execution-efficiency rules.",
   "author": {
     "name": "Richard Wu",
     "url": "https://github.com/RichardJie"
   },
   "homepage": "https://github.com/RichardJie/antigravity-skills",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/RichardJie/antigravity-skills.git"
-  }
+  "repository": "https://github.com/RichardJie/antigravity-skills.git"
 }

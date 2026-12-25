@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "antigravity-skills",
-  "version": "1.3.0",
-  "description": "Lean modular plugins for Google Antigravity and Claude Code: fast-computer-use, native-fast-guard, and bundled Ponytail (ultra).",
+  "version": "1.4.0",
+  "description": "Lean modular plugins for Google Antigravity and Claude Code: fast-computer-use, native-fast-guard (PreToolUse hard gate enabled out of the box), and bundled Ponytail (ultra).",
   "owner": {
     "name": "Richard Wu",
     "url": "https://github.com/RichardJie"
@@ -16,8 +16,8 @@
     },
     {
       "name": "native-fast-guard",
-      "version": "1.3.0",
-      "description": "Execution-efficiency rules (Rules Only default, 0 ms overhead) plus optional PreToolUse gate for high-confidence wasteful inline Python/shell file ops.",
+      "version": "1.4.0",
+      "description": "Unified zero-dependency PreToolUse gate (enabled: true out of the box) combining enforce-native, dedup-guard with micro-slice cap, and optional cross-platform rtk CLI rewrite plus lean rules.",
       "source": "./plugins/native-fast-guard"
     },
     {
